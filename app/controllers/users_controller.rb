@@ -45,8 +45,7 @@ class UsersController < ApplicationController
     @users = User.all
     @user = User.find(params[:id])
     @tag = Tag.new
-    user_and_following_ids = [@user.id] + @user.following.pluck(:id)
-    @timeline_photos = Photo.where(user_id: user_and_following_ids).order(created_at: :desc)
+    @following_users =  @user.following
   end
 
 
