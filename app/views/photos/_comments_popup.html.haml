@@ -1,0 +1,18 @@
+%h4= @photo.title
+%hr/
+%strong Recent Comments:
+%ul#popup-comments-list
+  - if @comments.any?
+    - @comments.each do |comment|
+      %li
+        %b= comment.user.email
+        = ": " + comment.text
+  - else
+    %li No comments yet.
+
+.popup-form
+  %input#new-comment-text{type: 'text', placeholder: 'Write a comment...'}
+  .popup-links
+    = link_to 'Submit Comment', user_photo_comments_path(@photo.user, @photo), id: 'submitCommentLink'
+    |
+    = link_to 'Close', '#', id: 'closePopupLink'

@@ -1,6 +1,9 @@
 var PhotoSlideshow = {
   setup: function() {
     $(document).on('mouseenter', '.slide-img', function() {
+      if (typeof PhotoPopup !== 'undefined' && PhotoPopup.isOpen) {
+        return;
+      } 
       var $box = $(this).closest('.slideshow-box');
       PhotoSlideshow.startSlideshow($box);
     });

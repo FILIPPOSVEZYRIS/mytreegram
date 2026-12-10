@@ -30,6 +30,12 @@ class PhotosController < ApplicationController
     redirect_to :back
   end
 
+  def show
+  @photo = Photo.find(params[:id])
+  @comments = @photo.comments.order(created_at: :desc).limit(5)
+  render(partial: 'comments_popup') if request.xhr?
+  end
+
   private
   def photo_params
     params.require(:photo).permit(:image, :title)

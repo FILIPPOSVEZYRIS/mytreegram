@@ -4,12 +4,18 @@ class CommentsController < ApplicationController
 		@photo=Photo.find(params[:photo_id])
 		@comment=@photo.comments.build(comment_params)
 		@comment.user_id=current_user.id
-		if @comment.save
-			flash[:notice] = "Comment added!"
-		else
-			flash[:alert] = "Something went wrong"
-		end
-    	redirect_to :back
+		if request.xhr?
+      		@comment.save
+      		@comments = @photo.comments.order(created_at: :desc).limit(5)
+      		render partial: 'photos/comments_popup'
+    	else
+      		if @comment.save
+        		flash[:notice] = "Comment added!"
+      		else
+        		flash[:alert] = "Something went wrong"
+      		end
+      	redirect_to :back
+    	end
 	end
 
 	def destroy

@@ -1,0 +1,26 @@
+#photoComments {
+  padding: 2ex;
+  position: fixed;
+  border: 2px double grey;
+  background: wheat;
+  z-index: 1000;
+  background-color: #f5f5f5;
+  border: 1px solid #e3e3e3;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+#popup-comments-list {
+  margin-bottom: 15px;
+}
+
+#new-comment-text {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.popup-links a {
+  margin-right: 10px;
+  color: #337ab7;
+  text-decoration: underline;
+  cursor: pointer;
+}
