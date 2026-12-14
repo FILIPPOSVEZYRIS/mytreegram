@@ -1,7 +1,7 @@
 - photos = user.photos.order(created_at: :desc)
 - if photos.any?
   - first_photo = photos.first
-  .well.col-sm-4.slideshow-box
+  .well.col-sm-4.slideshow-box{ data: { is_owner: (user == current_user).to_s } }
     %h4= user.email
     = image_tag first_photo.image.url(:medium), class: 'slide-img', data: { photo_id: first_photo.id, user_id: user.id }
     %h3.slide-title= first_photo.title

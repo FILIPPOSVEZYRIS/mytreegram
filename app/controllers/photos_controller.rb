@@ -20,15 +20,24 @@ class PhotosController < ApplicationController
   end
 
   def destroy
-    @photo=Photo.find(params[:id])
-    if current_user.id == @photo.user_id
-      @photo.destroy
-      flash[:notice] = "Photo deleted successfully"
+  @photo = Photo.find(params[:id])
+  if @photo.user_id == current_user.id
+    @photo.destroy
+    if request.xhr?
+      head :ok
     else
-      flash[:notice] = "Could not delete this photo"
+      flash[:notice] = "Photo deleted!"
+      redirect_to user_path(current_user)
     end
-    redirect_to :back
+  else
+    if request.xhr?
+      head :forbidden
+    else
+      flash[:alert] = "You cannot delete this photo."
+      redirect_to :back
+    end
   end
+end
 
   def show
   @photo = Photo.find(params[:id])

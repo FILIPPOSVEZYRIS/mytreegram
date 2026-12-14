@@ -1,6 +1,7 @@
 var PhotoPopup = {
   isOpen: false,
   activeBox: null,
+  clickTimer: null,
 
   setup: function() {
     if ($('#photoComments').length === 0) {
@@ -8,9 +9,81 @@ var PhotoPopup = {
       popupDiv.hide().appendTo($('body'));
     }
 
-    $(document).on('click', '.slide-img', PhotoPopup.getPhotoComments);
+    $(document).on('click', '.slide-img', PhotoPopup.handleClick);
+    $(document).on('dblclick', '.slide-img', PhotoPopup.deletePhoto);
     $(document).on('click', '#closePopupLink', PhotoPopup.hidePhotoComments);
     $(document).on('click', '#submitCommentLink', PhotoPopup.submitComment);
+  },
+
+  handleClick: function() {
+    var imgElement = this;
+    if (PhotoPopup.clickTimer) {
+      clearTimeout(PhotoPopup.clickTimer);
+      PhotoPopup.clickTimer = null;
+    }
+
+    PhotoPopup.clickTimer = setTimeout(function() {
+      PhotoPopup.clickTimer = null;
+      PhotoPopup.getPhotoComments.call(imgElement);
+    }, 250);
+
+    return false;
+  },
+
+  deletePhoto: function() {
+    if (PhotoPopup.clickTimer) {
+      clearTimeout(PhotoPopup.clickTimer);
+      PhotoPopup.clickTimer = null;
+    }
+
+    var $img = $(this);
+    var $box = $img.closest('.slideshow-box');
+
+    if ($box.attr('data-is-owner') !== 'true') {
+      return false;
+    }
+
+    var userId = $img.attr('data-user-id');
+    var photoId = $img.attr('data-photo-id');
+    var csrfToken = $('meta[name="csrf-token"]').attr('content');
+
+    PhotoSlideshow.stopSlideshow($box);
+
+    if (!confirm('Are you sure you want to delete this photo?')) {
+      return false;
+    }
+
+    $.ajax({
+      type: 'DELETE',
+      url: '/users/' + userId + '/photos/' + photoId,
+      headers: { 'X-CSRF-Token': csrfToken },
+      timeout: 5000,
+      success: function() {
+        $box.find('.slides img[data-photo-id="' + photoId + '"]').remove();
+        var $remaining = $box.find('.slides img');
+
+        if ($remaining.length === 0) {
+          $box.remove();
+        } else {
+          var index = $box.data('index') || 0;
+          if (index >= $remaining.length) {
+            index = 0;
+          }
+          $box.data('index', index);
+
+          var $next = $remaining.eq(index);
+          $img.attr('src', $next.attr('src'));
+          $img.attr('data-photo-id', $next.attr('data-photo-id'));
+          $img.attr('data-user-id', $next.attr('data-user-id'));
+          $box.find('.slide-title').text($next.attr('alt'));
+        }
+      },
+      error: function() {
+        alert('Error deleting photo!');
+      }
+    });
+
+    return false;
   },
 
   getPhotoComments: function() {
