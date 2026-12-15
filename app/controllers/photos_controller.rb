@@ -41,7 +41,9 @@ end
 
   def show
   @photo = Photo.find(params[:id])
-  @comments = @photo.comments.order(created_at: :desc).limit(5)
+  limit = (params[:limit] || 5).to_i
+  @comments = @photo.comments.order(created_at: :desc).limit(limit)
+  @total_comments = @photo.comments.count
   render(partial: 'comments_popup') if request.xhr?
   end
 

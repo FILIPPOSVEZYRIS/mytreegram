@@ -9,7 +9,11 @@
         = ": " + comment.text
   - else
     %li No comments yet.
-
+.bonus-controls
+  - if @total_comments && @comments.size < @total_comments
+    = link_to 'Load Older Comments', '#', id: 'loadOlderComments'
+  - if @comments.size > 5
+    = link_to 'Back to Recent', '#', id: 'resetRecentComments'
 .popup-form
   %input#new-comment-text{type: 'text', placeholder: 'Write a comment...'}
   .popup-links

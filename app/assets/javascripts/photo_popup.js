@@ -2,6 +2,11 @@ var PhotoPopup = {
   isOpen: false,
   activeBox: null,
   clickTimer: null,
+  
+  //bonus
+  currentUserId: null,
+  currentPhotoId: null,
+  currentLimit:5,
 
   setup: function() {
     if ($('#photoComments').length === 0) {
@@ -13,6 +18,13 @@ var PhotoPopup = {
     $(document).on('dblclick', '.slide-img', PhotoPopup.deletePhoto);
     $(document).on('click', '#closePopupLink', PhotoPopup.hidePhotoComments);
     $(document).on('click', '#submitCommentLink', PhotoPopup.submitComment);
+    
+    //bonus
+    $(document).on('click', '#loadOlderComments', PhotoPopup.loadOlderComments);
+    $(document).on('click', '#resetRecentComments', PhotoPopup.resetRecentComments);
+    $(document).on('keydown', PhotoPopup.handleKeydown);
+    
+    
   },
 
   handleClick: function() {
@@ -89,25 +101,45 @@ var PhotoPopup = {
   getPhotoComments: function() {
     var $img = $(this);
     var $box = $img.closest('.slideshow-box');
-    var userId = $img.attr('data-user-id');
-    var photoId = $img.attr('data-photo-id');
-
+    
+    //bonus
+    PhotoPopup.currentUserId = $img.attr('data-user-id');
+    PhotoPopup.currentPhotoId = $img.attr('data-photo-id');
+    PhotoPopup.currentLimit = 5;
+    
     PhotoPopup.activeBox = $box;
     PhotoSlideshow.stopSlideshow($box);
+    
+    PhotoPopup.fetchComments(PhotoPopup.currentLimit, false);
 
+    return false;
+  },
+  
+  fetchComments: function(limit, scrollToBottom){
+    
     $.ajax({
       type: 'GET',
-      url: '/users/' + userId + '/photos/' + photoId,
+      url: '/users/' + PhotoPopup.currentUserId + '/photos/' + PhotoPopup.currentPhotoId,
+      data: {limit: limit},
       timeout: 5000,
-      success: PhotoPopup.showPhotoComments,
-      error: function(xhrObj, textStatus, exception) {
+      success: function(data,status,xhr){
+       PhotoPopup.showPhotoComments(data,status,xhr);
+       var $list = $('#popup-comments-list');
+       if (scrollToBottom){
+        $list.scrollTop($list[0].scrollHeight);
+       }else{
+        $list.scrollTop(0);
+       }
+       $list.off('scroll').on('scroll', PhotoPopup.handleListScroll);
+      }, 
+       
+       error: function() {
         alert('Error loading comments!');
       }
     });
 
-    return false;
   },
-
+	
   showPhotoComments: function(data, requestStatus, xhrObject) {
     var oneFourth = Math.ceil($(window).width() / 4);
     $('#photoComments')
@@ -158,7 +190,51 @@ var PhotoPopup = {
     }
 
     return false;
-  }
+  },
+  
+  handleListScroll: function() {
+    var $list = $(this);
+    if ($list.scrollTop() + $list.innerHeight() >= $list[0].scrollHeight - 2) {
+      if ($('#loadOlderComments').length > 0) {
+        PhotoPopup.loadOlderComments();
+      }
+    }
+  },
+
+  loadOlderComments: function() {
+    PhotoPopup.currentLimit += 5;
+    PhotoPopup.fetchComments(PhotoPopup.currentLimit, true);
+    return false;
+  },
+
+  resetRecentComments: function() {
+    PhotoPopup.currentLimit = 5;
+    PhotoPopup.fetchComments(PhotoPopup.currentLimit, false);
+    return false;
+  },
+
+  handleKeydown: function(e) {
+    if (!PhotoPopup.isOpen) return;
+
+    
+    if ($(e.target).is('textarea, input')) return;
+
+    var $list = $('#popup-comments-list');
+    if (e.key === 'Home') {
+      e.preventDefault();
+      PhotoPopup.resetRecentComments();
+    } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+      e.preventDefault();
+      $list.scrollTop($list.scrollTop() + 50);
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      $list.scrollTop($list.scrollTop() - 50);
+    }
+  },
+
+ 
 };
+  
+
 
 $(PhotoPopup.setup);

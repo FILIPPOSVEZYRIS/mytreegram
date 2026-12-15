@@ -10,6 +10,10 @@
 
 #popup-comments-list {
   margin-bottom: 15px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding-right: 5px;
+  border-bottom: 1px solid #ddd;
 }
 
 #new-comment-text {
@@ -19,6 +23,18 @@
 
 .popup-links a {
   margin-right: 10px;
+  color: #337ab7;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.bonus-control{
+  margin-bottom:10px;
+  font-size: 0.9em;
+}
+
+.bonus-controls a{
+  margin-right: 12px;
   color: #337ab7;
   text-decoration: underline;
   cursor: pointer;
